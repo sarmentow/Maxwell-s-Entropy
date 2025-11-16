@@ -3,7 +3,11 @@ import numpy as np
 import warnings
 import os 
 import time
+import sys
+import matplotlib.pyplot as plt
 from tqdm import tqdm 
+from toolbox import get_rebalance_dates
+from plot_heatmaps import plot_parameter_sweep_heatmaps, print_parameter_sweep_summary
 
 # --- BLOCO 1: FUNÇÕES DO BACKTEST (O "MOTOR") ---
 
@@ -376,4 +380,11 @@ def main_run_backtest():
 
 if __name__ == "__main__":
     warnings.filterwarnings("ignore")
-    main_run_backtest()
+    
+    # Check if parameter sweep is requested
+    if len(sys.argv) > 1 and sys.argv[1] == '--sweep':
+        plot_parameter_sweep()
+    elif len(sys.argv) > 1 and sys.argv[1] == '--start-date-sweep':
+        plot_start_date_sweep()
+    else:
+        main_run_backtest()

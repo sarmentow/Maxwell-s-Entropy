@@ -12,6 +12,7 @@ from tqdm import tqdm
 def histogram_entropy_shannon_calculate(asset_returns, n_total_min, k_par=0):
     def set_histogram(asset_returns_local, k_local):
         n = len(asset_returns_local)
+        # This is not used
         b = np.max(asset_returns_local) - np.min(asset_returns_local)
         
 
@@ -23,10 +24,12 @@ def histogram_entropy_shannon_calculate(asset_returns, n_total_min, k_par=0):
         if len(bin_edges) > 1:
             h_real = bin_edges[1] - bin_edges[0]
             
+        # Why are we returning all this? We can just return bins, bin_edges, n, h_real, k_local
         pacote = [bins, bin_edges, n, h_real, k_local, asset_returns_local]
         return pacote
     
     def get_k(asset_returns_local, method=0):
+        # Do we ever call this without method = 0? If not, we can remove the parameter
         if method == 0:
             b = np.max(asset_returns_local) - np.min(asset_returns_local)
             std_dev = np.std(asset_returns_local)
@@ -49,7 +52,9 @@ def histogram_entropy_shannon_calculate(asset_returns, n_total_min, k_par=0):
         soma_vetorizada = np.sum(vj_filtrado * np.log(f_x))
         return -soma_vetorizada / n
 
+    # Mais conversões de array para numpy, não sei se é necessário
     asset_returns_cleaned = np.asarray(asset_returns)
+    # O quão custa tirar os NaNs? Fazemos isso bastante
     asset_returns_cleaned = asset_returns_cleaned[~np.isnan(asset_returns_cleaned)]
     n_total = len(asset_returns_cleaned)
 
@@ -62,6 +67,7 @@ def histogram_entropy_shannon_calculate(asset_returns, n_total_min, k_par=0):
     
     if k_par > 0:
         k = int(k_par)
+    # So much work to get k, can't we just int(k_par)
     else:
         k = get_k(asset_returns_cleaned)
     if k < 2:
@@ -81,6 +87,7 @@ def histogram_entropy_shannon_calculate(asset_returns, n_total_min, k_par=0):
 
 def calcular_risk_estimator(asset_returns, risk_free_returns, n_total_min):
 
+    # Mais conversões de array para numpy, não sei se é necessário
     asset_returns = np.asarray(asset_returns)
     risk_free_returns = np.asarray(risk_free_returns)
     
@@ -132,6 +139,7 @@ def asymmetry_entropy_calculate(asset_returns, market_returns, c_level, n_total_
             return None
 
     def calculate_hellinger(pdf_up, pdf_down):
+        # why are we inverting x for y?
         def integrand(y, x): 
             f_up_val = pdf_up([x, y])[0]
             f_down_val = pdf_down([x, y])[0]
@@ -164,10 +172,20 @@ def asymmetry_entropy_calculate(asset_returns, market_returns, c_level, n_total_
     
     LQP = n_down / n_total
     UQP = n_up / n_total
+    # Até aqui o que fizemos foi normalizar os dados e agregar os dias em que
+    # o ativo e o benchmark estão acima ou abaixo do nível de corte c_level
+    # (0 é o c_level default)
 
+    # negamos os dados de baixa
     rotated_down_data = rotate_data(down_data)
+
+    # fitamos uma gaussiana (é uma gaussiana mesmo? Não sei se é a melhor escolha)
+    # de distribuição
     pdf_up = estimate_joint_pdf(up_data)
     pdf_down = estimate_joint_pdf(rotated_down_data)
+
+    # essa parte é a mais intricada, a distância de hellinger
+    # provavelmente a mais lenta também
     S_rho_c = calculate_hellinger(pdf_up, pdf_down)
 
     return S_rho_c, LQP, UQP

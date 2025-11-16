@@ -6,20 +6,17 @@ import time
 from tqdm import tqdm 
 import matplotlib.pyplot as plt
 import seaborn as sns
+# --- 1. CONFIGURAÇÃO DA PALETA DO PITCH DECK ---
+# Aplicando a paleta e o estilo do pitch deck
+BG_COLOR = "#000612"       # Fundo principal (Usado para elementos como legenda)
+DARK_BLUE = "#05182F"      # Fundo secundário (legendas, grids)
+MID_BLUE = "#287193"       # Cor de destaque 2 (Benchmark)
+LIGHT_BLUE = "#65A5BE"     # Cor de destaque 1 (Estratégia)
+TEXT_COLOR = "#FFFFFF"       # Texto
+ACCENT_COLOR = "#FFD700"     # Cor de destaque 3 (Acento)
 
-# --- CONFIGURAÇÕES GLOBAIS DE PLOTAGEM ---
-warnings.filterwarnings('ignore')
-
-# --- [MODIFICADO] PALETA DE CORES "MAXWELL" ---
-# Baseado na paleta da apresentação (Azul escuro, Preto/Cinza, Branco)
-COLOR_STRATEGY = '#004a7c'        # Azul "Maxwell" (Principal, Entropia)
-COLOR_BENCHMARK_IBOV = '#333333'   # Preto/Cinza Escuro (Comparação, Volatilidade)
-# ------------------------------------------------
-
-sns.set_theme(style="whitegrid")
-plt.rcParams['figure.figsize'] = (12, 7)
-plt.rcParams['figure.dpi'] = 100
-
+# --- [MODIFICADO] plot_analytics_comparison ---
+# A função foi totalmente reestilizada para o pitch deck
 def plot_analytics_comparison(df_analytics, correlation, output_file_path):
     """
     Plota as duas métricas de risco (Entropia vs. Volatilidade) ao longo do tempo.
@@ -27,7 +24,7 @@ def plot_analytics_comparison(df_analytics, correlation, output_file_path):
     escala comum, já que suas unidades (nats vs. %) são diferentes.
     """
     
-    print(f"Plotando gráfico de comparação...")
+    print(f"Plotando gráfico de comparação com estilo pitch deck...")
     
     # 1. Padroniza os dados (Z-score) para comparação visual
     df_standardized = pd.DataFrame(index=df_analytics.index)
@@ -35,22 +32,56 @@ def plot_analytics_comparison(df_analytics, correlation, output_file_path):
     df_standardized['Volatilidade (Z-score)'] = (df_analytics['avg_volatility'] - df_analytics['avg_volatility'].mean()) / df_analytics['avg_volatility'].std()
 
     # 2. Plota as séries temporais padronizadas
-    plt.figure()
+    # [MODIFICADO] facecolor='none' para fundo da figura transparente
+    plt.figure(figsize=(12, 7), facecolor='none')
+    ax = plt.gca()
+    # [MODIFICADO] facecolor='none' para fundo dos eixos transparente
+    ax.set_facecolor('none')
     
-    # [MODIFICADO] Cores alteradas para a paleta da apresentação
-    df_standardized['Entropia (Z-score)'].plot(label='Média do Fator Risco (Entropia)', color=COLOR_STRATEGY, linewidth=2)
-    df_standardized['Volatilidade (Z-score)'].plot(label='Média da Volatilidade (Tradicional)', color=COLOR_BENCHMARK_IBOV, linestyle='--', linewidth=2)
+    # Cores alteradas para a paleta do pitch deck
+    df_standardized['Entropia (Z-score)'].plot(
+        label='Média do Fator Risco (Entropia)', 
+        color=LIGHT_BLUE,  # Cor primária/brilhante para sua estratégia
+        linewidth=2
+    )
+    df_standardized['Volatilidade (Z-score)'].plot(
+        label='Média da Volatilidade (Tradicional)', 
+        color=ACCENT_COLOR,    # Cor secundária para o benchmark
+        linestyle='--', 
+        linewidth=2
+    )
     
-    plt.title(f'Comparação: Risco (Entropia) vs. Risco (Volatilidade) no Universo Elegível\nCorrelação: {correlation:.2f}', fontsize=16)
-    plt.xlabel('Data')
-    plt.ylabel('Valor Padronizado (Z-score)')
-    plt.legend()
-    plt.grid(True, which='both', linestyle='--', linewidth=0.5)
+    # 3. Estiliza todos os elementos do gráfico
+    
+    # Título e Rótulos
+    title = f'Comparação: Risco (Entropia) vs. Risco (Volatilidade)\nCorrelação: {correlation:.2f}'
+    plt.title(title, color=TEXT_COLOR, fontsize=16, pad=20)
+    plt.xlabel('Data', color=TEXT_COLOR, fontsize=12)
+    plt.ylabel('Valor Padronizado (Z-score)', color=TEXT_COLOR, fontsize=12)
+    
+    # Legenda (Mantém um fundo escuro para legibilidade)
+    legend = plt.legend()
+    legend.get_frame().set_facecolor(DARK_BLUE)
+    legend.get_frame().set_edgecolor('none')
+    legend.get_frame().set_alpha(0.8) # Um pouco de transparência na legenda
+    for text in legend.get_texts():
+        text.set_color(TEXT_COLOR)
+    
+    # Grid (Sutil)
+    plt.grid(True, which='both', linestyle='--', linewidth=0.5, color=DARK_BLUE, alpha=0.7)
+    
+    # Eixos (Spines) e Ticks
+    ax.tick_params(axis='both', colors=LIGHT_BLUE)
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    ax.spines['bottom'].set_color(LIGHT_BLUE)
+    ax.spines['left'].set_color(LIGHT_BLUE)
+    
+    # 4. Salvar
     plt.tight_layout()
-    
-    plt.savefig(output_file_path)
+    # [MODIFICADO] Adicionado transparent=True e removido facecolor
+    plt.savefig(output_file_path, dpi=150, transparent=True)
     plt.close()
-
 
 def main_calculate_analytics():
     """
